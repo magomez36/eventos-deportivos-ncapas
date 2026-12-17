@@ -1,0 +1,33 @@
+# Nodo NEGOCIO (Valentina / valsam2023): Django + Gunicorn, API JSON.
+# NO inicia PostgreSQL: se conecta al nodo DATOS por DB_HOST (IP LAN real).
+# Migrar (una vez, controlado):  docker compose -f nodos/negocio/compose.yml --profile migrar run --rm migraciones
+# Arrancar:                      docker compose -f nodos/negocio/compose.yml up -d --build negocio
+name: arena-negocio
+
+x-negocio-env: &negocio_env
+  DB_ENGINE: postgres
+  DB_HOST: ${DB_HOST:?definir DB_HOST (IP del nodo datos)}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_NAME: ${DB_NAME:?definir DB_NAME}
+  DB_USER: ${DB_USER:?definir DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD:?definir DB_PASSWORD}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?definir DJANGO_SECRET_KEY}
+  DJANGO_DEBUG: "0"
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?definir ALLOWED_HOSTS}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?definir CSRF_TRUSTED_ORIGINS}
+
+services:
+  migraciones:
+    build: { context: ../.., dockerfile: Dockerfile }
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_demo"
+    environment: *negocio_env
+    profiles: [migrar]
+    healthcheck: { disable: true }
+    restart: "no"
+
+  negocio:
+    build: { context: ../.., dockerfile: Dockerfile }
+    environment: *negocio_env
+    ports:
+      - "${NEGOCIO_BIND_IP:-0.0.0.0}:${NEGOCIO_PORT:-8000}:8000"
+    restart: unless-stopped

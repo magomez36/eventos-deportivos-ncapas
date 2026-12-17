@@ -24,7 +24,7 @@ wheels/
 venv/
 env/
 ENV/
-.venv
+.venv/
 
 # Django
 *.log
@@ -33,7 +33,7 @@ db.sqlite3
 db.sqlite3-journal
 /media
 /staticfiles
-/static
+# /static se versiona: contiene assets propios del modo legado
 
 # IDE
 .vscode/
@@ -50,6 +50,6 @@ Thumbs.db
 .env
 .env.local
 
-# Docker
-.dockerignore
+# Docker (.dockerignore SÍ se versiona)
+nodos/*/.env
 

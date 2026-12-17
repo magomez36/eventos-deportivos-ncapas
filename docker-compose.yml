@@ -1,34 +1,69 @@
-version: '3.8'
+# Demo LOCAL de los tres niveles en una sola máquina (verificación).
+# Uso: docker compose up -d --build   ->  http://localhost:${PRESENTACION_PORT:-8080}
+# La base de datos NO se publica al host. Variables: ver .env.example.
+name: arena
 
 services:
-  web:
-    build: .
-    command: python manage.py runserver 0.0.0.0:8000
-    volumes:
-      - .:/app
-      - static_volume:/app/staticfiles
-    ports:
-      - "8000:8000"
+  datos:
+    image: postgres:16-alpine
     environment:
-      - DEBUG=1
-      - SECRET_KEY=django-insecure-change-in-production
-    depends_on:
-      - db
+      POSTGRES_DB: ${DB_NAME:-arena}
+      POSTGRES_USER: ${DB_USER:-arena}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-arena_local_dev}
+    volumes:
+      - arena_pgdata:/var/lib/postgresql/data
+    networks: [back]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
-  db:
-    image: postgres:15-alpine
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_DB=eventos_db
-      - POSTGRES_USER=eventos_user
-      - POSTGRES_PASSWORD=eventos_pass
-    ports:
-      - "5432:5432"
+  migraciones:
+    build: .
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_demo"
+    environment: &negocio_env
+      DB_ENGINE: postgres
+      DB_HOST: datos
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-arena}
+      DB_USER: ${DB_USER:-arena}
+      DB_PASSWORD: ${DB_PASSWORD:-arena_local_dev}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-dev-only-change-me}
+      DJANGO_DEBUG: "0"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,negocio}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    networks: [back]
+    depends_on:
+      datos: { condition: service_healthy }
+    healthcheck: { disable: true }
+    restart: "no"
+
+  negocio:
+    build: .
+    environment: *negocio_env
+    networks: [front, back]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
     restart: unless-stopped
+
+  presentacion:
+    build:
+      context: .
+      dockerfile: nodos/presentacion/Dockerfile
+    environment:
+      BUSINESS_URL: http://negocio:8000
+    ports:
+      - "${PRESENTACION_PORT:-8080}:80"
+    networks: [front]
+    depends_on:
+      negocio: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  front:
+  back:
 
 volumes:
-  postgres_data:
-  static_volume:
-
+  arena_pgdata:
