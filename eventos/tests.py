@@ -50,7 +50,7 @@ class ApiBaseTests(TestCase):
         self.assertEqual(r.status_code, 400)
 
     def test_modulo_no_implementado_404_json(self):
-        r = self.c.get('/api/sedes/')
+        r = self.c.get('/api/ruta-inexistente/')
         self.assertEqual(r.status_code, 404)
         self.assertIn('error', r.json())
 

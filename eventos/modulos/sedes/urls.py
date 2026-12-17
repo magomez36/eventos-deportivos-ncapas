@@ -1,4 +1,10 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-# El agente del módulo agrega aquí sus rutas (api.py). Montado en /api/sedes/.
-urlpatterns = []
+from . import api
+
+# Montado en /api/sedes/ por eventos/api_urls.py
+urlpatterns = [
+    path('', api.sedes, name='api_sedes'),
+    path('<int:pk>/', api.sede_detalle, name='api_sede'),
+    path('<int:pk>/estado/', api.sede_estado, name='api_sede_estado'),
+]
