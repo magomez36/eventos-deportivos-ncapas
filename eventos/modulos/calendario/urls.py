@@ -1,4 +1,10 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-# El agente del módulo agrega aquí sus rutas (api.py). Montado en /api/calendario/.
-urlpatterns = []
+from . import api
+
+# Montado en /api/calendario/.
+urlpatterns = [
+    path('', api.lista, name='calendario_lista'),
+    path('catalogos/', api.catalogos, name='calendario_catalogos'),
+    path('<int:pk>/', api.detalle, name='calendario_detalle'),
+]
