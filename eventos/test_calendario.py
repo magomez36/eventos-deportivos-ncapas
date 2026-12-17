@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.test import Client, TestCase
 from django.utils import timezone
 
-from .models import Deporte, Encuentro, Equipo, Evento, Sede
+from .models import Deporte, Equipo, Evento, Sede
 from .modulos.calendario.services import EncuentroService
 from django.core.exceptions import ValidationError
 
