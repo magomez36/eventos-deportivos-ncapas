@@ -205,3 +205,30 @@ class EventoRepository:
         except EventoParticipante.DoesNotExist:
             return False
 
+
+
+class InscripcionRepository:
+    """Acceso a datos de inscripciones (EventoParticipante)."""
+
+    @staticmethod
+    def get_all(evento_id: int = None) -> QuerySet[EventoParticipante]:
+        qs = EventoParticipante.objects.select_related('evento', 'participante', 'evento__deporte')
+        if evento_id is not None:
+            qs = qs.filter(evento_id=evento_id)
+        return qs
+
+    @staticmethod
+    def get_by_id(inscripcion_id: int) -> Optional[EventoParticipante]:
+        try:
+            return EventoParticipante.objects.select_related('evento', 'participante').get(pk=inscripcion_id)
+        except EventoParticipante.DoesNotExist:
+            return None
+
+    @staticmethod
+    def get_by_evento_participante(evento_id: int, participante_id: int) -> Optional[EventoParticipante]:
+        try:
+            return EventoParticipante.objects.select_related('evento', 'participante').get(
+                evento_id=evento_id, participante_id=participante_id
+            )
+        except EventoParticipante.DoesNotExist:
+            return None

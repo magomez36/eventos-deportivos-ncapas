@@ -19,5 +19,8 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include('eventos.api_urls')),
+    # Modo legado: vistas HTML originales renderizadas por Django (no forman parte
+    # de la separación física; la interfaz ARENA vive en frontend/ servida por Nginx).
     path('', include('eventos.urls')),
 ]

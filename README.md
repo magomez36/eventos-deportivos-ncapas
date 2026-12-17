@@ -1,5 +1,10 @@
 # Sistema de Eventos Deportivos
 
+> **ARENA (equipo):** arquitectura física de 3 niveles (Nginx + frontend / Django API + Gunicorn / PostgreSQL).
+> Arranque, variables, esquema y API compartidos: ver [`docs/CONTRATO_EQUIPO.md`](docs/CONTRATO_EQUIPO.md).
+> Demo local: `docker compose up -d --build` → http://localhost:8080
+
+
 Sistema web desarrollado con Django que implementa una arquitectura en 3 capas y el patrón MVC para la gestión de eventos deportivos, deportes y participantes.
 
 ## Arquitectura del Sistema

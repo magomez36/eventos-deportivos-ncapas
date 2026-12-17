@@ -1,0 +1,12 @@
+# Nodo PRESENTACIÓN (Manuel / magomez36): Nginx + interfaz ARENA.
+# Arranque: docker compose -f nodos/presentacion/compose.yml up -d --build
+name: arena-presentacion
+
+services:
+  presentacion:
+    build: { context: ../.., dockerfile: nodos/presentacion/Dockerfile }
+    environment:
+      BUSINESS_URL: ${BUSINESS_URL:?definir BUSINESS_URL, ej. http://IP_NEGOCIO:8000}
+    ports:
+      - "${PRESENTACION_PORT:-8080}:80"
+    restart: unless-stopped

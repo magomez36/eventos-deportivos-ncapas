@@ -1,0 +1,26 @@
+# Nodo DATOS (Davide / davidethc): PostgreSQL con volumen persistente.
+# Arranque (desde la raíz del repo):  docker compose -f nodos/datos/compose.yml up -d
+# El puerto se publica para que el nodo NEGOCIO lo alcance por LAN: restringir
+# en el firewall del host al IP de NEGOCIO únicamente (ver docs/CONTRATO_EQUIPO.md).
+name: arena-datos
+
+services:
+  datos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:?definir DB_NAME en nodos/datos/.env}
+      POSTGRES_USER: ${DB_USER:?definir DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?definir DB_PASSWORD}
+    ports:
+      - "${DB_BIND_IP:-0.0.0.0}:${DB_PORT:-5432}:5432"
+    volumes:
+      - arena_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  arena_pgdata:

@@ -2,7 +2,7 @@ from typing import Optional, List
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from .models import Deporte, Evento, Participante
-from .repositories import DeporteRepository, EventoRepository, ParticipanteRepository
+from .repositories import DeporteRepository, EventoRepository, ParticipanteRepository, InscripcionRepository
 
 
 class DeporteService:
@@ -307,3 +307,27 @@ class EventoService:
 
         return EventoRepository.remover_participante(evento_id, participante_id)
 
+
+
+class InscripcionService:
+    """Consultas de inscripciones; las altas/bajas reutilizan EventoService."""
+
+    @staticmethod
+    def obtener_todas(evento_id: int = None):
+        return InscripcionRepository.get_all(evento_id)
+
+    @staticmethod
+    def obtener_por_id(inscripcion_id: int):
+        return InscripcionRepository.get_by_id(inscripcion_id)
+
+    @staticmethod
+    def inscribir(evento_id: int, participante_id: int, numero_inscripcion: str = None):
+        EventoService.inscribir_participante(evento_id, participante_id, numero_inscripcion)
+        return InscripcionRepository.get_by_evento_participante(evento_id, participante_id)
+
+    @staticmethod
+    def eliminar(inscripcion_id: int) -> bool:
+        inscripcion = InscripcionRepository.get_by_id(inscripcion_id)
+        if not inscripcion:
+            raise ValidationError(f"No se encontró la inscripción con ID {inscripcion_id}")
+        return EventoService.desinscribir_participante(inscripcion.evento_id, inscripcion.participante_id)
